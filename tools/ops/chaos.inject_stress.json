@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "chaos.inject_stress",
+  "description": "Create a Chaos Mesh StressChaos experiment against selected Bookinfo pods. This is a destructive write operation and must pass the confirmation gate before execution.",
+  "destructive": true,
+  "inputSchema": {
+    "type": "object",
+    "required": ["name", "target_service", "duration_seconds", "stressors", "confirmation_id"],
+    "properties": {
+      "namespace": { "type": "string", "default": "bookinfo" },
+      "name": { "type": "string", "minLength": 1 },
+      "target_service": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Bookinfo workload label target, for example ratings or reviews."
+      },
+      "duration_seconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+      "stressors": {
+        "type": "object",
+        "properties": {
+          "cpu_workers": { "type": "integer", "minimum": 0, "maximum": 16 },
+          "memory_workers": { "type": "integer", "minimum": 0, "maximum": 16 },
+          "memory_size": {
+            "type": "string",
+            "description": "Chaos Mesh memory size, for example 128MB."
+          }
+        },
+        "additionalProperties": false
+      },
+      "confirmation_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Confirmation token issued by the confirmation gate after the human approves the generated Chaos Mesh manifest."
+      },
+      "dry_run": { "type": "boolean", "default": false }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": ["created", "namespace", "name", "manifest", "status", "error"],
+    "properties": {
+      "created": { "type": "boolean" },
+      "namespace": { "type": "string" },
+      "name": { "type": "string" },
+      "manifest": { "type": "object", "additionalProperties": true },
+      "status": { "type": "string" },
+      "error": {
+        "anyOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "annotations": {
+    "destructive": true,
+    "requires_confirmation": true,
+    "confirmation_gate": "agent-harness"
+  }
+}

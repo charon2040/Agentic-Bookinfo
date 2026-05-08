@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "chaos.list_experiments",
+  "description": "List Chaos Mesh experiments in a namespace for operational diagnosis and cleanup planning.",
+  "destructive": false,
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "namespace": { "type": "string", "default": "bookinfo" },
+      "kind": {
+        "type": "string",
+        "description": "Optional Chaos Mesh kind such as StressChaos, NetworkChaos, or PodChaos."
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": ["namespace", "experiments", "error"],
+    "properties": {
+      "namespace": { "type": "string" },
+      "experiments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["name", "kind", "phase"],
+          "properties": {
+            "name": { "type": "string" },
+            "kind": { "type": "string" },
+            "phase": { "type": "string" },
+            "selector": { "type": "object", "additionalProperties": true },
+            "age_seconds": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "error": {
+        "anyOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}

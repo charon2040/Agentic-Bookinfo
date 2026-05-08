@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "prom.query",
+  "description": "Run an instant PromQL query against Prometheus and return an instant vector result.",
+  "destructive": false,
+  "inputSchema": {
+    "type": "object",
+    "required": ["expr"],
+    "properties": {
+      "expr": { "type": "string", "minLength": 1 },
+      "time": {
+        "type": "string",
+        "description": "Optional RFC3339 timestamp. Defaults to Prometheus server time."
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": ["status", "result_type", "result", "error"],
+    "properties": {
+      "status": { "type": "string" },
+      "result_type": { "type": "string", "enum": ["vector", "scalar", "string", "matrix"] },
+      "result": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["metric", "value"],
+          "properties": {
+            "metric": { "type": "object", "additionalProperties": { "type": "string" } },
+            "value": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "anyOf": [
+                  { "type": "number" },
+                  { "type": "string" }
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "error": {
+        "anyOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "istio.get_virtual_service",
+  "description": "Read an Istio VirtualService and return its traffic routing spec for diagnosis or pre-change diff generation.",
+  "destructive": false,
+  "inputSchema": {
+    "type": "object",
+    "required": ["name"],
+    "properties": {
+      "namespace": { "type": "string", "default": "bookinfo" },
+      "name": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": ["namespace", "name", "resource_version", "spec", "error"],
+    "properties": {
+      "namespace": { "type": "string" },
+      "name": { "type": "string" },
+      "resource_version": { "type": "string" },
+      "spec": { "type": "object", "additionalProperties": true },
+      "error": {
+        "anyOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}

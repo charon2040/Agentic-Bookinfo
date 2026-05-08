@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "k8s.get_pods",
+  "description": "List Kubernetes pods in a namespace for Bookinfo operational diagnosis.",
+  "destructive": false,
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "namespace": {
+        "type": "string",
+        "default": "bookinfo"
+      },
+      "label_selector": {
+        "type": "string",
+        "description": "Optional Kubernetes label selector, for example app=reviews."
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": ["namespace", "pods", "error"],
+    "properties": {
+      "namespace": { "type": "string" },
+      "pods": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["name", "phase", "ready", "restarts"],
+          "properties": {
+            "name": { "type": "string" },
+            "phase": { "type": "string" },
+            "ready": { "type": "boolean" },
+            "restarts": { "type": "integer", "minimum": 0 },
+            "node": { "type": "string" },
+            "age_seconds": { "type": "integer", "minimum": 0 },
+            "labels": { "type": "object", "additionalProperties": { "type": "string" } }
+          },
+          "additionalProperties": false
+        }
+      },
+      "error": {
+        "anyOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}

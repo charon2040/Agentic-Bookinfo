@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "list_books",
+  "description": "List the small Bookinfo demo catalog with id, title, author, and source markers from legacy Bookinfo and seed data.",
+  "destructive": false,
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": ["books", "source", "error"],
+    "properties": {
+      "books": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["book_id", "title", "author", "source"],
+          "properties": {
+            "book_id": { "type": "integer", "minimum": 0 },
+            "title": { "type": "string" },
+            "author": { "type": "string" },
+            "source": { "type": "string", "enum": ["legacy", "seed", "mixed"] }
+          },
+          "additionalProperties": false
+        }
+      },
+      "source": { "type": "string", "enum": ["legacy", "seed", "mixed"] },
+      "error": {
+        "anyOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}

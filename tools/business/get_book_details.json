@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "get_book_details",
+  "description": "Fetch metadata for one Bookinfo demo book, using legacy details when available and seed fallback only for the small demo catalog.",
+  "destructive": false,
+  "inputSchema": {
+    "type": "object",
+    "required": ["book_id"],
+    "properties": {
+      "book_id": { "type": "integer", "minimum": 0 }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": ["book_id", "details", "source", "error"],
+    "properties": {
+      "book_id": { "type": "integer", "minimum": 0 },
+      "details": {
+        "type": "object",
+        "required": ["title", "author"],
+        "properties": {
+          "title": { "type": "string" },
+          "author": { "type": "string" },
+          "language": { "type": "string" },
+          "pages": { "type": "integer", "minimum": 0 },
+          "publisher": { "type": "string" },
+          "isbn": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "source": { "type": "string", "enum": ["legacy", "seed", "mixed"] },
+      "error": {
+        "anyOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}

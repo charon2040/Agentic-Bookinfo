@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "productpage_compose",
+  "description": "Compose a business-facing Bookinfo answer through productpage-agent by orchestrating business tools, reviews-agent, and legacy productpage fallback without persisting catalog data.",
+  "destructive": false,
+  "inputSchema": {
+    "type": "object",
+    "required": ["query"],
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "session_id": {
+        "type": "string",
+        "description": "Optional caller session id for context-aware composition."
+      },
+      "preferred_book_id": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": ["answer", "books", "citations", "fallback_used", "source", "error"],
+    "properties": {
+      "answer": { "type": "string" },
+      "books": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["book_id", "title", "source"],
+          "properties": {
+            "book_id": { "type": "integer", "minimum": 0 },
+            "title": { "type": "string" },
+            "author": { "type": "string" },
+            "rating_summary": { "type": "string" },
+            "review_summary": { "type": "string" },
+            "source": { "type": "string", "enum": ["legacy", "seed", "mixed"] }
+          },
+          "additionalProperties": false
+        }
+      },
+      "citations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["tool", "source"],
+          "properties": {
+            "tool": { "type": "string" },
+            "book_id": { "type": "integer", "minimum": 0 },
+            "source": { "type": "string", "enum": ["legacy", "seed", "mixed"] }
+          },
+          "additionalProperties": false
+        }
+      },
+      "fallback_used": { "type": "boolean" },
+      "source": { "type": "string", "enum": ["legacy", "seed", "mixed"] },
+      "error": {
+        "anyOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "summarize_reviews",
+  "description": "Proxy to reviews-agent to summarize all reviews for one Bookinfo demo book, including sentiment distribution, topics, and a bounded natural-language summary.",
+  "destructive": false,
+  "inputSchema": {
+    "type": "object",
+    "required": ["book_id"],
+    "properties": {
+      "book_id": { "type": "integer", "minimum": 0 },
+      "max_length": { "type": "integer", "minimum": 50, "maximum": 500, "default": 200 }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": ["book_id", "review_count", "sentiment_distribution", "topics", "summary", "source", "error"],
+    "properties": {
+      "book_id": { "type": "integer", "minimum": 0 },
+      "review_count": { "type": "integer", "minimum": 0 },
+      "sentiment_distribution": {
+        "type": "object",
+        "required": ["positive", "negative", "neutral"],
+        "properties": {
+          "positive": { "type": "integer", "minimum": 0 },
+          "negative": { "type": "integer", "minimum": 0 },
+          "neutral": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      },
+      "topics": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "summary": { "type": "string" },
+      "source": { "type": "string", "enum": ["legacy", "seed", "mixed"] },
+      "error": {
+        "anyOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}

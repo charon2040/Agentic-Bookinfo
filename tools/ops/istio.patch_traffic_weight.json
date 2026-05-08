@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "istio.patch_traffic_weight",
+  "description": "Patch subset weights on an Istio VirtualService. This is a destructive write operation and must pass the confirmation gate before execution.",
+  "destructive": true,
+  "inputSchema": {
+    "type": "object",
+    "required": ["name", "route", "weights", "confirmation_id"],
+    "properties": {
+      "namespace": { "type": "string", "default": "bookinfo" },
+      "name": { "type": "string", "minLength": 1 },
+      "route": {
+        "type": "string",
+        "description": "HTTP route name or target service whose destination subset weights should be patched."
+      },
+      "weights": {
+        "type": "object",
+        "patternProperties": {
+          "^v[0-9]+$": { "type": "integer", "minimum": 0, "maximum": 100 }
+        },
+        "minProperties": 1,
+        "additionalProperties": false
+      },
+      "confirmation_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Confirmation token issued by the confirmation gate after the human approves the generated diff."
+      },
+      "dry_run": { "type": "boolean", "default": false }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": ["applied", "namespace", "name", "generation", "diff", "error"],
+    "properties": {
+      "applied": { "type": "boolean" },
+      "namespace": { "type": "string" },
+      "name": { "type": "string" },
+      "generation": { "type": "integer", "minimum": 0 },
+      "diff": { "type": "string" },
+      "error": {
+        "anyOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "annotations": {
+    "destructive": true,
+    "requires_confirmation": true,
+    "confirmation_gate": "agent-harness"
+  }
+}

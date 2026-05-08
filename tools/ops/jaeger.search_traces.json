@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "jaeger.search_traces",
+  "description": "Search Jaeger traces for a Bookinfo service within a time window, optionally filtered by operation and tags.",
+  "destructive": false,
+  "inputSchema": {
+    "type": "object",
+    "required": ["service"],
+    "properties": {
+      "service": { "type": "string", "minLength": 1 },
+      "operation": { "type": "string" },
+      "start": {
+        "type": "string",
+        "description": "Optional RFC3339 start time. Defaults to a recent diagnostic window."
+      },
+      "end": {
+        "type": "string",
+        "description": "Optional RFC3339 end time. Defaults to now."
+      },
+      "limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 },
+      "tags": { "type": "object", "additionalProperties": { "type": "string" } }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": ["traces", "error"],
+    "properties": {
+      "traces": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["trace_id", "service", "duration_ms", "start_time", "status"],
+          "properties": {
+            "trace_id": { "type": "string" },
+            "service": { "type": "string" },
+            "operation": { "type": "string" },
+            "duration_ms": { "type": "number", "minimum": 0 },
+            "start_time": { "type": "string" },
+            "status": { "type": "string", "enum": ["ok", "error", "unknown"] },
+            "error_count": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "error": {
+        "anyOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "get_book_ratings",
+  "description": "Fetch ratings for one Bookinfo demo book from legacy ratings when available, with seed fallback for demo-only books.",
+  "destructive": false,
+  "inputSchema": {
+    "type": "object",
+    "required": ["book_id"],
+    "properties": {
+      "book_id": { "type": "integer", "minimum": 0 }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": ["book_id", "ratings", "source", "error"],
+    "properties": {
+      "book_id": { "type": "integer", "minimum": 0 },
+      "ratings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["stars"],
+          "properties": {
+            "stars": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "reviewer": { "type": "string" },
+            "version": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "average_rating": { "type": "number", "minimum": 0, "maximum": 5 },
+      "source": { "type": "string", "enum": ["legacy", "seed", "mixed"] },
+      "error": {
+        "anyOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}
