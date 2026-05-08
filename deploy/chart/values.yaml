@@ -1,0 +1,20 @@
+namespace: bookinfo
+
+images:
+  webUi: agentic-bookinfo/web-ui:v1.0.0
+  agentHarness: agentic-bookinfo/agent-harness:v1.0.0
+  mcpBusinessGateway: agentic-bookinfo/mcp-business-gateway:v1.0.0
+  mcpOpsGateway: agentic-bookinfo/mcp-ops-gateway:v1.0.0
+  sreAgent: agentic-bookinfo/sre-agent:v1.0.0
+  productpageAgent: agentic-bookinfo/productpage-agent:v1.0.0
+  reviewsAgent: agentic-bookinfo/reviews-agent:v1.0.0
+
+llm:
+  defaultModel: mock:scripted
+
+redis:
+  image: redis:7.4-alpine
+
+gateways:
+  businessUrl: http://mcp-business-gateway:8000/mcp
+  opsUrl: http://mcp-ops-gateway:8000/mcp

@@ -1,0 +1,75 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "6379:6379"
+
+  web-ui:
+    build: ./services/web-ui
+    command: npm run dev -- --host 0.0.0.0
+    environment:
+      VITE_HARNESS_URL: http://localhost:8080
+    ports:
+      - "5173:5173"
+    depends_on:
+      - agent-harness
+
+  agent-harness:
+    build: ./services/agent-harness
+    environment:
+      PORT: "8080"
+      REDIS_URL: redis://redis:6379
+      BUSINESS_GATEWAY_URL: http://mcp-business-gateway:8000/mcp
+      OPS_GATEWAY_URL: http://mcp-ops-gateway:8000/mcp
+      PRODUCTPAGE_AGENT_URL: http://productpage-agent:8080
+      SRE_AGENT_A2A_URL: http://sre-agent:8080
+      SRE_AGENT_URL: http://sre-agent:8080/v1/run
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redis
+      - mcp-business-gateway
+      - mcp-ops-gateway
+      - sre-agent
+
+  mcp-business-gateway:
+    build: ./services/mcp-business-gateway
+    environment:
+      PORT: "8000"
+    ports:
+      - "8001:8000"
+
+  mcp-ops-gateway:
+    build: ./services/mcp-ops-gateway
+    environment:
+      PORT: "8000"
+    ports:
+      - "8002:8000"
+
+  sre-agent:
+    build: ./services/sre-agent
+    environment:
+      PORT: "8080"
+      OPS_GATEWAY_URL: http://mcp-ops-gateway:8000/mcp
+    ports:
+      - "8010:8080"
+
+  productpage-agent:
+    build: ./services/productpage-agent
+    environment:
+      PORT: "8080"
+      BUSINESS_GATEWAY_URL: http://mcp-business-gateway:8000/mcp
+      REVIEWS_AGENT_URL: http://reviews-agent:8080
+      LEGACY_PRODUCTPAGE_URL: http://productpage:9080
+    ports:
+      - "8020:8080"
+
+  reviews-agent:
+    build: ./services/reviews-agent
+    environment:
+      PORT: "8080"
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "8030:8080"
+    depends_on:
+      - redis

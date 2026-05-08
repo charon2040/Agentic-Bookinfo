@@ -1,0 +1,11 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: agentic-bookinfo-placeholder
+spec:
+  hosts:
+    - agentic-bookinfo.local
+  http:
+    - route:
+        - destination:
+            host: web-ui

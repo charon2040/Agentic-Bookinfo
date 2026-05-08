@@ -1,0 +1,6 @@
+llm:
+  defaultModel: mock:scripted
+
+demo:
+  legacyFallbackEnabled: true
+  confirmationGateRequired: true

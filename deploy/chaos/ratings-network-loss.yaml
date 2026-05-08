@@ -1,0 +1,15 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: ratings-network-loss
+  namespace: bookinfo
+spec:
+  action: loss
+  mode: one
+  selector:
+    labelSelectors:
+      app: ratings
+  loss:
+    loss: "30"
+    correlation: "0"
+  duration: "30s"
