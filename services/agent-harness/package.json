@@ -1,0 +1,20 @@
+{
+  "name": "@agentic-bookinfo/agent-harness",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "test": "node --test --import tsx src/*.test.ts",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "^0.68.1",
+    "@mariozechner/pi-ai": "^0.68.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2"
+  }
+}
