@@ -1,0 +1,1 @@
+"""Ops MCP gateway scaffold."""
