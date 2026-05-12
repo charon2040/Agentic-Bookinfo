@@ -9,8 +9,8 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@earendil-works/pi-coding-agent": "^0.68.1",
-    "@mariozechner/pi-ai": "^0.68.1",
+    "@earendil-works/pi-ai": "^0.74.0",
+    "@earendil-works/pi-coding-agent": "^0.74.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.0"
   },

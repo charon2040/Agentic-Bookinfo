@@ -109,6 +109,48 @@ test("POST /v1/chat/completions streams delta and done for business requests", a
   });
 });
 
+test("business stream emits tool call lifecycle before delta and done", async () => {
+  await withJsonServer(
+    async () =>
+      Response.json({
+        message: {
+          role: "agent",
+          parts: [{ kind: "text", text: "A2A business answer" }],
+        },
+      }),
+    async (productpageUrl) => {
+      const previous = process.env.PRODUCTPAGE_AGENT_URL;
+      process.env.PRODUCTPAGE_AGENT_URL = productpageUrl;
+      try {
+        await withServer(async (baseUrl) => {
+          const response = await fetch(`${baseUrl}/v1/chat/completions`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              agent_type: "business",
+              stream: true,
+              messages: [{ role: "user", content: "列出可选图书" }],
+            }),
+          });
+
+          const events = parseSse(await response.text());
+          assert.deepEqual(
+            events.map((event) => event.type),
+            ["tool_call_start", "tool_call_end", "delta", "done"],
+          );
+          assert.equal(events[1].is_error, false);
+        });
+      } finally {
+        if (previous === undefined) {
+          delete process.env.PRODUCTPAGE_AGENT_URL;
+        } else {
+          process.env.PRODUCTPAGE_AGENT_URL = previous;
+        }
+      }
+    },
+  );
+});
+
 test("POST /v1/chat/completions rejects unsupported agent types", async () => {
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/v1/chat/completions`, {
@@ -147,3 +189,33 @@ test("confirmation_required events stop the SSE stream before execution continue
     assert.doesNotMatch(text, /"type":"done"/);
   });
 });
+
+test("POST /v1/confirmations/:id returns applied or rejected", async () => {
+  await withServer(async (baseUrl) => {
+    const approved = await fetch(`${baseUrl}/v1/confirmations/c-1`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ approved: true }),
+    });
+    const rejected = await fetch(`${baseUrl}/v1/confirmations/c-2`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ approved: false }),
+    });
+
+    assert.deepEqual(await approved.json(), { confirmation_id: "c-1", status: "applied" });
+    assert.deepEqual(await rejected.json(), { confirmation_id: "c-2", status: "rejected" });
+  });
+});
+
+function parseSse(text: string) {
+  return text
+    .split(/\n\n/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block) => {
+      const line = block.split(/\n/).find((candidate) => candidate.startsWith("data: "));
+      assert(line);
+      return JSON.parse(line.slice("data: ".length));
+    });
+}

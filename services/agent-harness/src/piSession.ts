@@ -8,7 +8,7 @@ import {
   type AgentSessionEventListener,
   type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
-import { Type } from "@mariozechner/pi-ai";
+import { Type } from "@earendil-works/pi-ai";
 import { callGatewayTool, callSreAgent, isConfirmationRequired } from "./mcpToolAdapter.js";
 import type { AgentType } from "./session.js";
 

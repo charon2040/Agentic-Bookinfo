@@ -20,13 +20,18 @@ async function readJson(req: IncomingMessage) {
 }
 
 function sendJson(res: ServerResponse, status: number, body: unknown) {
-  res.writeHead(status, { "content-type": "application/json" });
+  res.writeHead(status, { "content-type": "application/json", ...corsHeaders() });
   res.end(JSON.stringify(body));
 }
 
 export function createHttpServer() {
   return createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, corsHeaders());
+    return res.end();
+  }
 
   if (req.method === "GET" && url.pathname === "/health") {
     return sendJson(res, 200, { status: "ok", service: "agent-harness" });
@@ -169,6 +174,14 @@ function getLastMessageText(messages: unknown) {
       .join("");
   }
   return "";
+}
+
+function corsHeaders() {
+  return {
+    "access-control-allow-origin": "*",
+    "access-control-allow-methods": "GET,POST,OPTIONS",
+    "access-control-allow-headers": "content-type,authorization",
+  };
 }
 
 async function callBusinessA2a(message: string, sessionId?: string) {
