@@ -9,4 +9,4 @@ pip install -e .
 uvicorn business_gateway.server:app --reload --port 8000
 ```
 
-Current scaffold exposes `GET /health`, `GET /tools`, and `POST /mcp`.
+Exposes `GET /health`, `GET /tools`, and JSON-RPC-compatible `POST /mcp`.

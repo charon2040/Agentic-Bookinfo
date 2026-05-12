@@ -1,1 +1,1 @@
-"""Business MCP gateway scaffold."""
+"""Business MCP gateway package."""

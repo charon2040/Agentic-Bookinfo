@@ -1,1 +1,1 @@
-"""Ops MCP gateway scaffold."""
+"""Ops MCP gateway package."""

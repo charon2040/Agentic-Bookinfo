@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 
+from ops_gateway.mcp import handle_mcp_call, list_tool_names
+
 app = FastAPI(title="mcp-ops-gateway")
 
 
@@ -10,28 +12,9 @@ def health() -> dict[str, str]:
 
 @app.get("/tools")
 def tools() -> dict[str, list[str]]:
-    return {
-        "tools": [
-            "k8s.get_pods",
-            "k8s.get_deployments",
-            "prom.query",
-            "jaeger.search_traces",
-            "istio.get_virtual_service",
-            "istio.patch_traffic_weight",
-            "chaos.list_experiments",
-            "chaos.inject_stress",
-            "chaos.delete_experiment",
-        ]
-    }
+    return {"tools": list_tool_names()}
 
 
 @app.post("/mcp")
 def mcp_call(payload: dict) -> dict:
-    tool_name = str(payload.get("name", ""))
-    if tool_name.startswith(("istio.", "chaos.")):
-        return {
-            "confirmation_required": True,
-            "tool": tool_name,
-            "message": "Destructive ops tool requires confirmation before execution.",
-        }
-    return {"content": {"tool": tool_name, "message": "ops tool placeholder"}}
+    return handle_mcp_call(payload)
