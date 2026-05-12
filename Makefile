@@ -1,9 +1,10 @@
-.PHONY: doctor test build build-multiarch dev-up secrets deploy port-forward reset clean
+.PHONY: doctor test build build-multiarch dev-up dev-logs dev-down secrets deploy port-forward reset clean
 
 IMAGES := web-ui agent-harness mcp-business-gateway mcp-ops-gateway \
 	sre-agent productpage-agent reviews-agent
 
-REQUIRED_TOOLS := node python3 docker kubectl istioctl
+REQUIRED_TOOLS := node python3 docker kubectl helm
+OPTIONAL_TOOLS := istioctl
 
 doctor:
 	@echo "Checking local development tools..."
@@ -19,6 +20,19 @@ doctor:
 	if [ "$$missing" -ne 0 ]; then \
 		echo "Missing required tools. Install them, then rerun make doctor."; \
 		exit 1; \
+	fi; \
+	for tool in $(OPTIONAL_TOOLS); do \
+		if command -v $$tool >/dev/null 2>&1; then \
+			printf "  ok   %s -> %s\n" "$$tool" "$$(command -v $$tool)"; \
+		else \
+			printf "  warn %s (needed only for Istio CLI inspection)\n" "$$tool"; \
+		fi; \
+	done; \
+	if kubectl config current-context >/dev/null 2>&1; then \
+		printf "  ok   kubectl context -> %s\n" "$$(kubectl config current-context)"; \
+		kubectl get ns bookinfo >/dev/null 2>&1 || true; \
+	else \
+		echo "  warn no kubectl current-context; make deploy requires a configured Kubernetes cluster."; \
 	fi
 
 test:
@@ -38,6 +52,12 @@ build-multiarch:
 
 dev-up:
 	./scripts/dev-up.sh
+
+dev-logs:
+	docker compose -f docker-compose.dev.yml logs -f
+
+dev-down:
+	docker compose -f docker-compose.dev.yml down
 
 secrets:
 	./scripts/load-secrets.sh

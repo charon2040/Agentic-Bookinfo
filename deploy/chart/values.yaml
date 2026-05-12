@@ -1,4 +1,5 @@
 namespace: bookinfo
+replicaCount: 1
 
 images:
   webUi: agentic-bookinfo/web-ui:v1.0.0
@@ -11,6 +12,8 @@ images:
 
 llm:
   defaultModel: mock:scripted
+  anthropicApiKey: ""
+  deepseekApiKey: ""
 
 redis:
   image: redis:7.4-alpine
@@ -18,3 +21,22 @@ redis:
 gateways:
   businessUrl: http://mcp-business-gateway:8000/mcp
   opsUrl: http://mcp-ops-gateway:8000/mcp
+
+agents:
+  productpageUrl: http://productpage-agent:8080
+  reviewsUrl: http://reviews-agent:8080
+  sreA2aUrl: http://sre-agent:8080
+  sreRunUrl: http://sre-agent:8080/v1/run
+
+legacy:
+  productpageUrl: http://productpage:9080
+  detailsUrl: http://details:9080
+  ratingsUrl: http://ratings:9080
+
+observability:
+  prometheusUrl: http://prometheus:9090
+  jaegerUrl: http://jaeger-query:16686
+
+demo:
+  host: agentic-bookinfo.local
+  opsMock: "0"

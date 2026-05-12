@@ -1,7 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reviews-agent
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: { app: reviews-agent }
+  template:
+    metadata:
+      labels: { app: reviews-agent }
+    spec:
+      containers:
+        - name: reviews-agent
+          image: {{ .Values.images.reviewsAgent }}
+          env:
+            - name: PORT
+              value: "8080"
+            - name: REDIS_URL
+              value: redis://redis:6379
+          ports:
+            - containerPort: 8080
+---
 apiVersion: v1
 kind: Service
 metadata:
   name: reviews-agent
+  namespace: {{ .Values.namespace }}
 spec:
   selector: { app: reviews-agent }
   ports:

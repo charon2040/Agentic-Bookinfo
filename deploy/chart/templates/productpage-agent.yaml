@@ -1,7 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: productpage-agent
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: { app: productpage-agent }
+  template:
+    metadata:
+      labels: { app: productpage-agent }
+    spec:
+      containers:
+        - name: productpage-agent
+          image: {{ .Values.images.productpageAgent }}
+          env:
+            - name: PORT
+              value: "8080"
+            - name: BUSINESS_GATEWAY_URL
+              value: {{ .Values.gateways.businessUrl | quote }}
+            - name: REVIEWS_AGENT_URL
+              value: {{ .Values.agents.reviewsUrl | quote }}
+            - name: LEGACY_PRODUCTPAGE_URL
+              value: {{ .Values.legacy.productpageUrl | quote }}
+          ports:
+            - containerPort: 8080
+---
 apiVersion: v1
 kind: Service
 metadata:
   name: productpage-agent
+  namespace: {{ .Values.namespace }}
 spec:
   selector: { app: productpage-agent }
   ports:

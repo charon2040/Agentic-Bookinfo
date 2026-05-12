@@ -1,7 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-ops-gateway
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: { app: mcp-ops-gateway }
+  template:
+    metadata:
+      labels: { app: mcp-ops-gateway }
+    spec:
+      serviceAccountName: mcp-ops-gateway-sa
+      containers:
+        - name: mcp-ops-gateway
+          image: {{ .Values.images.mcpOpsGateway }}
+          env:
+            - name: PORT
+              value: "8000"
+            - name: AGENTIC_BOOKINFO_OPS_MOCK
+              value: {{ .Values.demo.opsMock | quote }}
+            - name: PROMETHEUS_URL
+              value: {{ .Values.observability.prometheusUrl | quote }}
+            - name: JAEGER_URL
+              value: {{ .Values.observability.jaegerUrl | quote }}
+          ports:
+            - containerPort: 8000
+---
 apiVersion: v1
 kind: Service
 metadata:
   name: mcp-ops-gateway
+  namespace: {{ .Values.namespace }}
 spec:
   selector: { app: mcp-ops-gateway }
   ports:

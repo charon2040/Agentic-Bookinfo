@@ -34,6 +34,8 @@ tests                          Scaffold, tool, and e2e tests
 ```bash
 make doctor
 make test
+cd services/agent-harness && npm test && npm run build
+cd ../web-ui && npm install && npm run build
 docker compose -f docker-compose.dev.yml up --build
 ```
 
@@ -51,6 +53,24 @@ docker compose -f docker-compose.dev.yml up --build
 | sre-agent | 8010 |
 | productpage-agent | 8020 |
 | reviews-agent | 8030 |
+
+## Demo Gates
+
+Business stream:
+
+```bash
+curl -N http://localhost:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"mock:scripted","stream":true,"agent_type":"business","messages":[{"role":"user","content":"推荐一本评论好的书"}]}'
+```
+
+Ops confirmation:
+
+```bash
+curl -N http://localhost:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"mock:scripted","stream":true,"agent_type":"ops","messages":[{"role":"user","content":"请把 reviews 流量切到 v2"}]}'
+```
 
 ## Development Boundary
 

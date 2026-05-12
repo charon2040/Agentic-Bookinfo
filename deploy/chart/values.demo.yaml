@@ -2,5 +2,7 @@ llm:
   defaultModel: mock:scripted
 
 demo:
+  host: agentic-bookinfo.local
+  opsMock: "1"
   legacyFallbackEnabled: true
   confirmationGateRequired: true

@@ -2,8 +2,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: agent-harness
+  namespace: {{ .Values.namespace }}
 spec:
-  replicas: 1
+  replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels: { app: agent-harness }
   template:
@@ -13,6 +14,40 @@ spec:
       containers:
         - name: agent-harness
           image: {{ .Values.images.agentHarness }}
+          env:
+            - name: PORT
+              value: "8080"
+            - name: REDIS_URL
+              value: redis://redis:6379
+            - name: DEFAULT_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: agentic-bookinfo-llm
+                  key: default-model
+            - name: BUSINESS_GATEWAY_URL
+              value: {{ .Values.gateways.businessUrl | quote }}
+            - name: OPS_GATEWAY_URL
+              value: {{ .Values.gateways.opsUrl | quote }}
+            - name: PRODUCTPAGE_AGENT_URL
+              value: {{ .Values.agents.productpageUrl | quote }}
+            - name: REVIEWS_AGENT_URL
+              value: {{ .Values.agents.reviewsUrl | quote }}
+            - name: SRE_AGENT_A2A_URL
+              value: {{ .Values.agents.sreA2aUrl | quote }}
+            - name: SRE_AGENT_URL
+              value: {{ .Values.agents.sreRunUrl | quote }}
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: agentic-bookinfo-llm
+                  key: anthropic-api-key
+                  optional: true
+            - name: DEEPSEEK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: agentic-bookinfo-llm
+                  key: deepseek-api-key
+                  optional: true
           ports:
             - containerPort: 8080
 ---
@@ -20,6 +55,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: agent-harness
+  namespace: {{ .Values.namespace }}
 spec:
   selector: { app: agent-harness }
   ports:

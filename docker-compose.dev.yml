@@ -31,6 +31,8 @@ services:
       - mcp-business-gateway
       - mcp-ops-gateway
       - sre-agent
+      - productpage-agent
+      - reviews-agent
 
   mcp-business-gateway:
     build: ./services/mcp-business-gateway
@@ -43,6 +45,7 @@ services:
     build: ./services/mcp-ops-gateway
     environment:
       PORT: "8000"
+      AGENTIC_BOOKINFO_OPS_MOCK: "1"
     ports:
       - "8002:8000"
 
@@ -63,6 +66,9 @@ services:
       LEGACY_PRODUCTPAGE_URL: http://productpage:9080
     ports:
       - "8020:8080"
+    depends_on:
+      - mcp-business-gateway
+      - reviews-agent
 
   reviews-agent:
     build: ./services/reviews-agent
