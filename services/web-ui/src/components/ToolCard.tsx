@@ -1,13 +1,16 @@
 type ToolCardProps = {
   toolName: string;
-  status: string;
+  status: "running" | "complete" | "error";
+  args?: unknown;
 };
 
-export function ToolCard({ toolName, status }: ToolCardProps) {
+export function ToolCard({ toolName, status, args }: ToolCardProps) {
   return (
-    <section className="tool-card">
-      <span>{status}</span>
+    <div className={`tool-card ${status}`}>
+      <span className="status-dot" />
       <strong>{toolName}</strong>
-    </section>
+      <span className="tool-status">{status}</span>
+      {args ? <code>{JSON.stringify(args)}</code> : null}
+    </div>
   );
 }

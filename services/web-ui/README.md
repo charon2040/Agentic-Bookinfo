@@ -7,5 +7,5 @@ npm install
 npm run dev
 ```
 
-The first scaffold renders a small chat surface and confirmation placeholder.
-It talks to `agent-harness` through the `VITE_HARNESS_URL` setting.
+The UI streams harness SSE events, renders tool activity, and submits
+confirmation decisions through `VITE_HARNESS_URL`.
