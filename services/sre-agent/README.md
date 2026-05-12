@@ -9,4 +9,5 @@ pip install -e .
 uvicorn sre_agent.server:app --reload --port 8080
 ```
 
-Current scaffold exposes `GET /health` and `POST /v1/run`.
+Exposes `GET /health`, A2A `POST /message:send`, streaming
+`POST /message:stream`, and compatibility `POST /v1/run`.

@@ -8,4 +8,5 @@ pip install -e .
 uvicorn productpage_agent.server:app --reload --port 8080
 ```
 
-Current scaffold exposes `GET /health` and `POST /mcp`.
+Exposes `GET /health`, A2A `POST /message:send`, streaming
+`POST /message:stream`, and compatibility `POST /mcp`.

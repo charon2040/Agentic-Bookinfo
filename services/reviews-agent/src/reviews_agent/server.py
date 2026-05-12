@@ -3,7 +3,7 @@ import json
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 
-from reviews_agent.analyzer import analyze_sentiment
+from reviews_agent.analyzer import analyze_sentiment, extract_topics
 from reviews_agent.summarizer import summarize
 
 app = FastAPI(title="reviews-agent")
@@ -46,6 +46,7 @@ def message_send(payload: dict) -> dict:
     content = {
         "summary": summarize(review_texts),
         "sentiment": analyze_sentiment(review_texts),
+        "topics": extract_topics(review_texts),
         "source": "reviews-agent-a2a",
     }
     answer = (
@@ -83,7 +84,8 @@ def mcp_call(payload: dict) -> dict:
         "content": {
             "summary": summarize(reviews),
             "sentiment": analyze_sentiment(reviews),
-            "source": "legacy",
+            "topics": extract_topics(reviews),
+            "source": "reviews-agent-a2a",
         }
     }
 

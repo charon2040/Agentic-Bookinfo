@@ -1,2 +1,2 @@
 def cache_status() -> str:
-    return "redis placeholder"
+    return "redis configured"

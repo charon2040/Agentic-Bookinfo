@@ -1,1 +1,1 @@
-"""SRE agent scaffold."""
+"""SRE agent package."""

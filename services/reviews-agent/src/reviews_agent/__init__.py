@@ -1,1 +1,1 @@
-"""Reviews agent scaffold."""
+"""Reviews agent package."""

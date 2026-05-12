@@ -1,1 +1,1 @@
-"""Productpage agent scaffold."""
+"""Productpage agent package."""
